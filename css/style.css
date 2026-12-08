@@ -1,0 +1,83 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+h1, h2, h3, p,
+ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:root {
+  --color-text: #2b2b2b;
+  --color-text-muted: #6b6b6b;
+  --color-surface: #ffffff;
+  --color-background: #f4f4f4;
+  --color-border: #d9d9d9;
+  --color-danger: #c0392b;
+
+  --color-sun-bg: #efc94c;
+  --color-sun-accent: #f2994a;
+  --color-rain-bg: #4f7161;
+  --color-rain-accent: #3da9fc;
+  --color-snow-bg: #3e7ca6;
+  --color-snow-accent: #ffffff;
+  --color-storm-bg: #e2574c;
+  --color-storm-accent: #1c1c1c;
+  --color-fog-bg: #5b6166;
+  --color-fog-accent: #ffffff;
+  --color-wind-bg: #2f8f84;
+  --color-wind-accent: #cff5ec;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --font-sans: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
