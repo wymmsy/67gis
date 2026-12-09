@@ -89,6 +89,14 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--color-surface);
+  --current-condition-bg: var(--color-sun-bg);
+  --current-condition-color: var(--color-sun-accent);
+}
+
+.app-header,
+.current-weather {
+  background-color: var(--current-condition-bg);
+  color: var(--current-condition-color);
 }
 
 .app-header {
@@ -186,7 +194,40 @@ body {
 }
 
 .current-weather {
-  padding: 0 var(--space-lg);
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+
+.current-weather__temp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--space-md);
+}
+
+.current-weather__temp {
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.current-weather__unit {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.current-weather__minmax {
+  text-align: right;
+  font-size: 13px;
+}
+
+.current-weather__max {
+  margin-bottom: var(--space-xs);
+}
+
+.current-weather__condition {
+  font-size: 17px;
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid currentColor;
 }
 
 .forecast {

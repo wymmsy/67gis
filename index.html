@@ -41,7 +41,16 @@
     </nav>
 
     <main class="weather">
-      <section class="current-weather" id="current-weather" aria-live="polite"></section>
+      <section class="current-weather" id="current-weather" aria-live="polite">
+        <div class="current-weather__temp-row">
+          <p class="current-weather__temp">28<span class="current-weather__unit">°C</span></p>
+          <div class="current-weather__minmax">
+            <p class="current-weather__max">↑ 32°C</p>
+            <p class="current-weather__min">↓ 18°C</p>
+          </div>
+        </div>
+        <p class="current-weather__condition">Ясно, солнечно</p>
+      </section>
 
       <section class="forecast" id="forecast">
         <ul class="forecast__list" id="forecast-list"></ul>
