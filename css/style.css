@@ -81,3 +81,137 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+.app {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+}
+
+.app-header__time {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.app-header__location {
+  font-weight: 600;
+}
+
+.app-header__actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.icon-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.cities-menu {
+  position: absolute;
+  top: 64px;
+  left: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 10;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+
+.cities-menu[hidden] {
+  display: none;
+}
+
+.cities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.add-city-form {
+  position: relative;
+}
+
+.add-city-form input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.city-suggestions {
+  margin-top: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.city-suggestions[hidden] {
+  display: none;
+}
+
+.field-error {
+  margin-top: var(--space-xs);
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
+.weather {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-xl);
+}
+
+.current-weather {
+  padding: 0 var(--space-lg);
+}
+
+.forecast {
+  padding: 0 var(--space-lg);
+}
+
+.forecast__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  body {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-xl) 0;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 420px;
+    min-height: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+}
