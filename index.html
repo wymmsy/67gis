@@ -53,7 +53,35 @@
       </section>
 
       <section class="forecast" id="forecast">
-        <ul class="forecast__list" id="forecast-list"></ul>
+        <ul class="forecast__list" id="forecast-list">
+          <li class="forecast-card" style="--card-bg: var(--color-sun-bg); --card-color: var(--color-sun-accent);">
+            <p class="forecast-card__day">Сегодня</p>
+            <span class="forecast-card__icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="28" fill="currentColor"/></svg>
+            </span>
+            <p class="forecast-card__temp">28°C</p>
+          </li>
+          <li class="forecast-card" style="--card-bg: var(--color-rain-bg); --card-color: var(--color-rain-accent);">
+            <p class="forecast-card__day">Вт</p>
+            <span class="forecast-card__icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,23 C63,43 73,53 73,63 a22,22 0 1 1 -45,0 c0,-10 10,-20 22,-40 z" fill="currentColor"/></svg>
+            </span>
+            <p class="forecast-card__temp">19°C</p>
+          </li>
+          <li class="forecast-card" style="--card-bg: var(--color-snow-bg); --card-color: var(--color-snow-accent);">
+            <p class="forecast-card__day">Ср</p>
+            <span class="forecast-card__icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="35" cy="37.5" r="7.5" fill="currentColor"/>
+                <circle cx="65" cy="37.5" r="7.5" fill="currentColor"/>
+                <circle cx="50" cy="55" r="7.5" fill="currentColor"/>
+                <circle cx="35" cy="72.5" r="7.5" fill="currentColor"/>
+                <circle cx="65" cy="72.5" r="7.5" fill="currentColor"/>
+              </svg>
+            </span>
+            <p class="forecast-card__temp">12°C</p>
+          </li>
+        </ul>
       </section>
     </main>
 

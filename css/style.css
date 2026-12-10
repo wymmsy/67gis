@@ -240,6 +240,37 @@ body {
   gap: var(--space-sm);
 }
 
+.forecast-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--card-bg, var(--color-background));
+  color: var(--card-color, var(--color-text));
+}
+
+.forecast-card__day {
+  font-size: 12px;
+}
+
+.forecast-card__icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.forecast-card__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.forecast-card__temp {
+  font-size: 13px;
+  font-weight: 600;
+}
+
 @media (min-width: 768px) {
   body {
     display: flex;
