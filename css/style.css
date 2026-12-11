@@ -242,6 +242,15 @@ body {
   display: none;
 }
 
+.current-weather__error {
+  padding: var(--space-lg) 0;
+  font-size: 14px;
+}
+
+.current-weather__error[hidden] {
+  display: none;
+}
+
 .spinner {
   width: 18px;
   height: 18px;

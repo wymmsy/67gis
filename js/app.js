@@ -7,6 +7,7 @@ const cityInput = document.getElementById("city-input");
 const forecastList = document.getElementById("forecast-list");
 const currentWeatherLoading = document.getElementById("current-weather-loading");
 const currentWeatherContent = document.getElementById("current-weather-content");
+const currentWeatherError = document.getElementById("current-weather-error");
 
 let currentCoords = null;
 
@@ -57,11 +58,16 @@ function openCitiesMenu() {
 function showLoading() {
   currentWeatherLoading.hidden = false;
   currentWeatherContent.hidden = true;
+  currentWeatherError.hidden = true;
   forecastList.innerHTML = "";
 }
 
 function hideLoading() {
   currentWeatherLoading.hidden = true;
+}
+
+function showError() {
+  currentWeatherError.hidden = false;
 }
 
 function setConditionTheme(condition) {
@@ -139,10 +145,17 @@ async function init() {
 
   try {
     currentCoords = await requestGeolocation();
-    await loadWeather(currentCoords);
   } catch (error) {
+    hideLoading();
     openCitiesMenu();
     cityInput.focus();
+    return;
+  }
+
+  try {
+    await loadWeather(currentCoords);
+  } catch (error) {
+    showError();
   } finally {
     hideLoading();
   }
