@@ -1,12 +1,103 @@
+import { getForecast } from "./api.js";
+
+const app = document.querySelector(".app");
 const citiesMenu = document.getElementById("cities-menu");
 const citiesMenuButton = document.getElementById("cities-menu-button");
 const cityInput = document.getElementById("city-input");
+const forecastList = document.getElementById("forecast-list");
 
 let currentCoords = null;
+
+const CONDITION_LABELS = {
+  sun: "Ясно, солнечно",
+  rain: "Дождь",
+  snow: "Снег",
+  storm: "Гроза",
+  fog: "Туман",
+};
+
+const CONDITION_ICONS = {
+  sun: '<circle cx="50" cy="50" r="28" fill="currentColor"/>',
+  rain: '<path d="M50,23 C63,43 73,53 73,63 a22,22 0 1 1 -45,0 c0,-10 10,-20 22,-40 z" fill="currentColor"/>',
+  snow:
+    '<circle cx="35" cy="37.5" r="7.5" fill="currentColor"/>' +
+    '<circle cx="65" cy="37.5" r="7.5" fill="currentColor"/>' +
+    '<circle cx="50" cy="55" r="7.5" fill="currentColor"/>' +
+    '<circle cx="35" cy="72.5" r="7.5" fill="currentColor"/>' +
+    '<circle cx="65" cy="72.5" r="7.5" fill="currentColor"/>',
+  storm:
+    '<circle cx="50" cy="45" r="24" fill="currentColor"/>' +
+    '<circle cx="28" cy="58" r="18" fill="currentColor"/>' +
+    '<circle cx="72" cy="58" r="18" fill="currentColor"/>' +
+    '<circle cx="40" cy="68" r="16" fill="currentColor"/>' +
+    '<circle cx="60" cy="68" r="16" fill="currentColor"/>' +
+    '<circle cx="50" cy="60" r="20" fill="currentColor"/>',
+  fog:
+    '<rect x="25" y="30" width="50" height="14" rx="7" fill="currentColor"/>' +
+    '<rect x="15" y="50" width="70" height="14" rx="7" fill="currentColor"/>' +
+    '<rect x="30" y="70" width="40" height="14" rx="7" fill="currentColor"/>',
+};
+
+function codeToCondition(code) {
+  if (code === 0 || code === 1) return "sun";
+  if (code === 2 || code === 3 || code === 45 || code === 48) return "fog";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if (code >= 95) return "storm";
+  return "sun";
+}
 
 function openCitiesMenu() {
   citiesMenu.hidden = false;
   citiesMenuButton.setAttribute("aria-expanded", "true");
+}
+
+function setConditionTheme(condition) {
+  app.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
+  app.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
+}
+
+function renderCurrentWeather(data, condition) {
+  const temp = Math.round(data.current.temperature_2m);
+  const max = Math.round(data.daily.temperature_2m_max[0]);
+  const min = Math.round(data.daily.temperature_2m_min[0]);
+
+  document.querySelector(".current-weather__temp").innerHTML = `${temp}<span class="current-weather__unit">°C</span>`;
+  document.querySelector(".current-weather__max").textContent = `↑ ${max}°C`;
+  document.querySelector(".current-weather__min").textContent = `↓ ${min}°C`;
+  document.querySelector(".current-weather__condition").textContent = CONDITION_LABELS[condition];
+
+  setConditionTheme(condition);
+}
+
+function renderForecast(data) {
+  const days = ["Сегодня", "Завтра", "Послезавтра"];
+
+  forecastList.innerHTML = "";
+
+  data.daily.time.slice(0, 3).forEach((date, index) => {
+    const condition = codeToCondition(data.daily.weather_code[index]);
+    const max = Math.round(data.daily.temperature_2m_max[index]);
+
+    const card = document.createElement("li");
+    card.className = "forecast-card";
+    card.style.setProperty("--card-bg", `var(--color-${condition}-bg)`);
+    card.style.setProperty("--card-color", `var(--color-${condition}-accent)`);
+    card.innerHTML = `
+      <p class="forecast-card__day">${days[index]}</p>
+      <span class="forecast-card__icon"><svg viewBox="0 0 100 100" aria-hidden="true">${CONDITION_ICONS[condition]}</svg></span>
+      <p class="forecast-card__temp">${max}°C</p>
+    `;
+    forecastList.appendChild(card);
+  });
+}
+
+async function loadWeather(coords) {
+  const data = await getForecast(coords.latitude, coords.longitude);
+  const condition = codeToCondition(data.current.weather_code);
+
+  renderCurrentWeather(data, condition);
+  renderForecast(data);
 }
 
 function requestGeolocation() {
@@ -33,6 +124,7 @@ function requestGeolocation() {
 async function init() {
   try {
     currentCoords = await requestGeolocation();
+    await loadWeather(currentCoords);
   } catch (error) {
     openCitiesMenu();
     cityInput.focus();
