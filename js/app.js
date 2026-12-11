@@ -62,7 +62,6 @@ function showLoading() {
 
 function hideLoading() {
   currentWeatherLoading.hidden = true;
-  currentWeatherContent.hidden = false;
 }
 
 function setConditionTheme(condition) {
@@ -81,6 +80,7 @@ function renderCurrentWeather(data, condition) {
   document.querySelector(".current-weather__condition").textContent = CONDITION_LABELS[condition];
 
   setConditionTheme(condition);
+  currentWeatherContent.hidden = false;
 }
 
 function renderForecast(data) {
