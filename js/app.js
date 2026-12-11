@@ -5,6 +5,8 @@ const citiesMenu = document.getElementById("cities-menu");
 const citiesMenuButton = document.getElementById("cities-menu-button");
 const cityInput = document.getElementById("city-input");
 const forecastList = document.getElementById("forecast-list");
+const currentWeatherLoading = document.getElementById("current-weather-loading");
+const currentWeatherContent = document.getElementById("current-weather-content");
 
 let currentCoords = null;
 
@@ -50,6 +52,17 @@ function codeToCondition(code) {
 function openCitiesMenu() {
   citiesMenu.hidden = false;
   citiesMenuButton.setAttribute("aria-expanded", "true");
+}
+
+function showLoading() {
+  currentWeatherLoading.hidden = false;
+  currentWeatherContent.hidden = true;
+  forecastList.innerHTML = "";
+}
+
+function hideLoading() {
+  currentWeatherLoading.hidden = true;
+  currentWeatherContent.hidden = false;
 }
 
 function setConditionTheme(condition) {
@@ -122,12 +135,16 @@ function requestGeolocation() {
 }
 
 async function init() {
+  showLoading();
+
   try {
     currentCoords = await requestGeolocation();
     await loadWeather(currentCoords);
   } catch (error) {
     openCitiesMenu();
     cityInput.focus();
+  } finally {
+    hideLoading();
   }
 }
 
