@@ -24,14 +24,14 @@ export function getForecast(latitude, longitude) {
   return request(`${FORECAST_URL}?${params}`);
 }
 
-export async function searchCity(query) {
+export async function searchCities(query, count = 5) {
   const params = new URLSearchParams({
     name: query,
-    count: "1",
+    count: String(count),
     language: "ru",
     format: "json",
   });
 
   const data = await request(`${GEOCODING_URL}?${params}`);
-  return data.results ? data.results[0] : null;
+  return data.results || [];
 }

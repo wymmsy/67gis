@@ -175,6 +175,20 @@ body {
   display: none;
 }
 
+.city-suggestions li {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.city-suggestions li:hover {
+  background-color: var(--color-background);
+}
+
+.city-suggestions li + li {
+  border-top: 1px solid var(--color-border);
+}
+
 .field-error {
   margin-top: var(--space-xs);
   font-size: 13px;

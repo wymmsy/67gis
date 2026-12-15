@@ -1,10 +1,12 @@
-import { getForecast, searchCity } from "./api.js";
+import { getForecast, searchCities } from "./api.js";
 
 const app = document.querySelector(".app");
 const citiesMenu = document.getElementById("cities-menu");
 const citiesMenuButton = document.getElementById("cities-menu-button");
 const addCityForm = document.getElementById("add-city-form");
 const cityInput = document.getElementById("city-input");
+const citySuggestions = document.getElementById("city-suggestions");
+const cityError = document.getElementById("city-error");
 const locationName = document.getElementById("location-name");
 const forecastList = document.getElementById("forecast-list");
 const currentWeatherLoading = document.getElementById("current-weather-loading");
@@ -169,22 +171,83 @@ async function init() {
   await refreshWeather(currentCoords);
 }
 
+function hideSuggestions() {
+  citySuggestions.hidden = true;
+  citySuggestions.innerHTML = "";
+}
+
+function renderSuggestions(cities) {
+  citySuggestions.innerHTML = "";
+
+  if (cities.length === 0) {
+    hideSuggestions();
+    return;
+  }
+
+  cities.forEach((city) => {
+    const item = document.createElement("li");
+    item.textContent = city.country ? `${city.name}, ${city.country}` : city.name;
+    item.addEventListener("click", () => applyCity(city));
+    citySuggestions.appendChild(item);
+  });
+
+  citySuggestions.hidden = false;
+}
+
+function showCityError(message) {
+  cityError.textContent = message;
+  cityError.hidden = false;
+}
+
+function hideCityError() {
+  cityError.hidden = true;
+}
+
+async function applyCity(city) {
+  currentCoords = { latitude: city.latitude, longitude: city.longitude };
+  locationName.textContent = city.name;
+  cityInput.value = "";
+  hideSuggestions();
+  hideCityError();
+  citiesMenu.hidden = true;
+  citiesMenuButton.setAttribute("aria-expanded", "false");
+
+  await refreshWeather(currentCoords);
+}
+
+let suggestTimeout = null;
+
+cityInput.addEventListener("input", () => {
+  const query = cityInput.value.trim();
+
+  hideCityError();
+  clearTimeout(suggestTimeout);
+
+  if (query.length < 2) {
+    hideSuggestions();
+    return;
+  }
+
+  suggestTimeout = setTimeout(async () => {
+    const cities = await searchCities(query);
+    renderSuggestions(cities);
+  }, 300);
+});
+
 addCityForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const query = cityInput.value.trim();
   if (!query) return;
 
-  const city = await searchCity(query);
-  if (!city) return;
+  const [city] = await searchCities(query, 1);
 
-  currentCoords = { latitude: city.latitude, longitude: city.longitude };
-  locationName.textContent = city.name;
-  cityInput.value = "";
-  citiesMenu.hidden = true;
-  citiesMenuButton.setAttribute("aria-expanded", "false");
+  if (!city) {
+    showCityError("Город не найден. Проверьте название.");
+    return;
+  }
 
-  await refreshWeather(currentCoords);
+  await applyCity(city);
 });
 
 init();
