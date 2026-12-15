@@ -3,17 +3,18 @@ import { getForecast, searchCities } from "./api.js";
 const app = document.querySelector(".app");
 const citiesMenu = document.getElementById("cities-menu");
 const citiesMenuButton = document.getElementById("cities-menu-button");
+const citiesList = document.getElementById("cities-list");
 const addCityForm = document.getElementById("add-city-form");
 const cityInput = document.getElementById("city-input");
 const citySuggestions = document.getElementById("city-suggestions");
 const cityError = document.getElementById("city-error");
 const locationName = document.getElementById("location-name");
-const forecastList = document.getElementById("forecast-list");
-const currentWeatherLoading = document.getElementById("current-weather-loading");
-const currentWeatherContent = document.getElementById("current-weather-content");
-const currentWeatherError = document.getElementById("current-weather-error");
+const citiesRow = document.getElementById("cities-row");
 
-let currentCoords = null;
+const MAX_VISIBLE_CITIES = 3;
+
+let cities = [];
+let activeCityIndex = 0;
 
 const CONDITION_LABELS = {
   sun: "Ясно, солнечно",
@@ -54,49 +55,10 @@ function codeToCondition(code) {
   return "sun";
 }
 
-function openCitiesMenu() {
-  citiesMenu.hidden = false;
-  citiesMenuButton.setAttribute("aria-expanded", "true");
-}
-
-function showLoading() {
-  currentWeatherLoading.hidden = false;
-  currentWeatherContent.hidden = true;
-  currentWeatherError.hidden = true;
-  forecastList.innerHTML = "";
-}
-
-function hideLoading() {
-  currentWeatherLoading.hidden = true;
-}
-
-function showError() {
-  currentWeatherError.hidden = false;
-}
-
-function setConditionTheme(condition) {
-  app.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
-  app.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
-}
-
-function renderCurrentWeather(data, condition) {
-  const temp = Math.round(data.current.temperature_2m);
-  const max = Math.round(data.daily.temperature_2m_max[0]);
-  const min = Math.round(data.daily.temperature_2m_min[0]);
-
-  document.querySelector(".current-weather__temp").innerHTML = `${temp}<span class="current-weather__unit">°C</span>`;
-  document.querySelector(".current-weather__max").textContent = `↑ ${max}°C`;
-  document.querySelector(".current-weather__min").textContent = `↓ ${min}°C`;
-  document.querySelector(".current-weather__condition").textContent = CONDITION_LABELS[condition];
-
-  setConditionTheme(condition);
-  currentWeatherContent.hidden = false;
-}
-
-function renderForecast(data) {
+function buildForecastList(list, data) {
   const days = ["Сегодня", "Завтра", "Послезавтра"];
 
-  forecastList.innerHTML = "";
+  list.innerHTML = "";
 
   data.daily.time.slice(0, 3).forEach((date, index) => {
     const condition = codeToCondition(data.daily.weather_code[index]);
@@ -111,28 +73,138 @@ function renderForecast(data) {
       <span class="forecast-card__icon"><svg viewBox="0 0 100 100" aria-hidden="true">${CONDITION_ICONS[condition]}</svg></span>
       <p class="forecast-card__temp">${max}°C</p>
     `;
-    forecastList.appendChild(card);
+    list.appendChild(card);
   });
 }
 
-async function loadWeather(coords) {
-  const data = await getForecast(coords.latitude, coords.longitude);
-  const condition = codeToCondition(data.current.weather_code);
+function createCityCard(city, isActive) {
+  const card = document.createElement("div");
+  card.className = "city-card";
+  card.innerHTML = `
+    <div class="city-card__hero">
+      <p class="city-card__name">${city.name}</p>
+      <div class="city-card__loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Загрузка погоды…</p>
+      </div>
+      <div class="current-weather__content" hidden>
+        <div class="current-weather__temp-row">
+          <p class="current-weather__temp"></p>
+          <div class="current-weather__minmax">
+            <p class="current-weather__max"></p>
+            <p class="current-weather__min"></p>
+          </div>
+        </div>
+        <p class="current-weather__condition"></p>
+      </div>
+      <div class="city-card__error" hidden>
+        <p>Не удалось загрузить погоду. Попробуйте обновить.</p>
+      </div>
+    </div>
+    <ul class="forecast__list"></ul>
+  `;
 
-  renderCurrentWeather(data, condition);
-  renderForecast(data);
+  const loadingEl = card.querySelector(".city-card__loading");
+  const contentEl = card.querySelector(".current-weather__content");
+  const errorEl = card.querySelector(".city-card__error");
+  const forecastListEl = card.querySelector(".forecast__list");
+
+  async function load() {
+    loadingEl.hidden = false;
+    contentEl.hidden = true;
+    errorEl.hidden = true;
+    forecastListEl.innerHTML = "";
+
+    try {
+      const data = await getForecast(city.latitude, city.longitude);
+      const condition = codeToCondition(data.current.weather_code);
+
+      const temp = Math.round(data.current.temperature_2m);
+      const max = Math.round(data.daily.temperature_2m_max[0]);
+      const min = Math.round(data.daily.temperature_2m_min[0]);
+
+      card.querySelector(".current-weather__temp").innerHTML = `${temp}<span class="current-weather__unit">°C</span>`;
+      card.querySelector(".current-weather__max").textContent = `↑ ${max}°C`;
+      card.querySelector(".current-weather__min").textContent = `↓ ${min}°C`;
+      card.querySelector(".current-weather__condition").textContent = CONDITION_LABELS[condition];
+
+      card.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
+      card.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
+
+      if (isActive) {
+        app.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
+        app.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
+      }
+
+      buildForecastList(forecastListEl, data);
+      contentEl.hidden = false;
+    } catch (error) {
+      errorEl.hidden = false;
+    } finally {
+      loadingEl.hidden = true;
+    }
+  }
+
+  return { element: card, load };
 }
 
-async function refreshWeather(coords) {
-  showLoading();
+function renderCitiesRow() {
+  citiesRow.innerHTML = "";
 
-  try {
-    await loadWeather(coords);
-  } catch (error) {
-    showError();
-  } finally {
-    hideLoading();
+  if (cities.length === 0) return;
+
+  const active = cities[activeCityIndex];
+  const others = cities.filter((_, index) => index !== activeCityIndex);
+  const [left, right] = others;
+  const order = [left, active, right].filter(Boolean).slice(0, MAX_VISIBLE_CITIES);
+
+  order.forEach((city) => {
+    const { element, load } = createCityCard(city, city === active);
+    citiesRow.appendChild(element);
+    load();
+  });
+}
+
+function openCitiesMenu() {
+  citiesMenu.hidden = false;
+  citiesMenuButton.setAttribute("aria-expanded", "true");
+}
+
+function closeCitiesMenu() {
+  citiesMenu.hidden = true;
+  citiesMenuButton.setAttribute("aria-expanded", "false");
+}
+
+function toggleCitiesMenu() {
+  if (citiesMenu.hidden) {
+    openCitiesMenu();
+    cityInput.focus();
+  } else {
+    closeCitiesMenu();
   }
+}
+
+function renderCitiesList() {
+  citiesList.innerHTML = "";
+
+  cities.forEach((city, index) => {
+    const item = document.createElement("li");
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "city-tab" + (index === activeCityIndex ? " city-tab--active" : "");
+    tab.textContent = city.name;
+    tab.addEventListener("click", () => selectCity(index));
+    item.appendChild(tab);
+    citiesList.appendChild(item);
+  });
+}
+
+function selectCity(index) {
+  activeCityIndex = index;
+  locationName.textContent = cities[index].name;
+  renderCitiesList();
+  renderCitiesRow();
+  closeCitiesMenu();
 }
 
 function requestGeolocation() {
@@ -157,18 +229,21 @@ function requestGeolocation() {
 }
 
 async function init() {
-  showLoading();
+  let coords;
 
   try {
-    currentCoords = await requestGeolocation();
+    coords = await requestGeolocation();
   } catch (error) {
-    hideLoading();
     openCitiesMenu();
     cityInput.focus();
     return;
   }
 
-  await refreshWeather(currentCoords);
+  cities = [{ name: "Текущее местоположение", latitude: coords.latitude, longitude: coords.longitude }];
+  activeCityIndex = 0;
+  locationName.textContent = cities[0].name;
+  renderCitiesList();
+  renderCitiesRow();
 }
 
 function hideSuggestions() {
@@ -176,15 +251,15 @@ function hideSuggestions() {
   citySuggestions.innerHTML = "";
 }
 
-function renderSuggestions(cities) {
+function renderSuggestions(results) {
   citySuggestions.innerHTML = "";
 
-  if (cities.length === 0) {
+  if (results.length === 0) {
     hideSuggestions();
     return;
   }
 
-  cities.forEach((city) => {
+  results.forEach((city) => {
     const item = document.createElement("li");
     item.textContent = city.country ? `${city.name}, ${city.country}` : city.name;
     item.addEventListener("click", () => applyCity(city));
@@ -203,17 +278,30 @@ function hideCityError() {
   cityError.hidden = true;
 }
 
-async function applyCity(city) {
-  currentCoords = { latitude: city.latitude, longitude: city.longitude };
-  locationName.textContent = city.name;
+function applyCity(city) {
   cityInput.value = "";
   hideSuggestions();
   hideCityError();
-  citiesMenu.hidden = true;
-  citiesMenuButton.setAttribute("aria-expanded", "false");
 
-  await refreshWeather(currentCoords);
+  const existingIndex = cities.findIndex(
+    (item) => item.latitude === city.latitude && item.longitude === city.longitude
+  );
+
+  if (existingIndex !== -1) {
+    selectCity(existingIndex);
+    return;
+  }
+
+  cities.push({ name: city.name, latitude: city.latitude, longitude: city.longitude });
+  activeCityIndex = cities.length - 1;
+
+  locationName.textContent = city.name;
+  renderCitiesList();
+  renderCitiesRow();
+  closeCitiesMenu();
 }
+
+citiesMenuButton.addEventListener("click", toggleCitiesMenu);
 
 let suggestTimeout = null;
 
@@ -229,8 +317,8 @@ cityInput.addEventListener("input", () => {
   }
 
   suggestTimeout = setTimeout(async () => {
-    const cities = await searchCities(query);
-    renderSuggestions(cities);
+    const results = await searchCities(query);
+    renderSuggestions(results);
   }, 300);
 });
 
@@ -247,7 +335,7 @@ addCityForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  await applyCity(city);
+  applyCity(city);
 });
 
 init();

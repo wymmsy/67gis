@@ -41,59 +41,7 @@
     </nav>
 
     <main class="weather">
-      <section class="current-weather" id="current-weather" aria-live="polite">
-        <div class="current-weather__loading" id="current-weather-loading">
-          <span class="spinner" aria-hidden="true"></span>
-          <p>Загрузка погоды…</p>
-        </div>
-
-        <div class="current-weather__content" id="current-weather-content" hidden>
-          <div class="current-weather__temp-row">
-            <p class="current-weather__temp">28<span class="current-weather__unit">°C</span></p>
-            <div class="current-weather__minmax">
-              <p class="current-weather__max">↑ 32°C</p>
-              <p class="current-weather__min">↓ 18°C</p>
-            </div>
-          </div>
-          <p class="current-weather__condition">Ясно, солнечно</p>
-        </div>
-
-        <div class="current-weather__error" id="current-weather-error" hidden>
-          <p>Не удалось загрузить погоду. Попробуйте обновить.</p>
-        </div>
-      </section>
-
-      <section class="forecast" id="forecast">
-        <ul class="forecast__list" id="forecast-list">
-          <li class="forecast-card" style="--card-bg: var(--color-sun-bg); --card-color: var(--color-sun-accent);">
-            <p class="forecast-card__day">Сегодня</p>
-            <span class="forecast-card__icon">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="28" fill="currentColor"/></svg>
-            </span>
-            <p class="forecast-card__temp">28°C</p>
-          </li>
-          <li class="forecast-card" style="--card-bg: var(--color-rain-bg); --card-color: var(--color-rain-accent);">
-            <p class="forecast-card__day">Вт</p>
-            <span class="forecast-card__icon">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,23 C63,43 73,53 73,63 a22,22 0 1 1 -45,0 c0,-10 10,-20 22,-40 z" fill="currentColor"/></svg>
-            </span>
-            <p class="forecast-card__temp">19°C</p>
-          </li>
-          <li class="forecast-card" style="--card-bg: var(--color-snow-bg); --card-color: var(--color-snow-accent);">
-            <p class="forecast-card__day">Ср</p>
-            <span class="forecast-card__icon">
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="35" cy="37.5" r="7.5" fill="currentColor"/>
-                <circle cx="65" cy="37.5" r="7.5" fill="currentColor"/>
-                <circle cx="50" cy="55" r="7.5" fill="currentColor"/>
-                <circle cx="35" cy="72.5" r="7.5" fill="currentColor"/>
-                <circle cx="65" cy="72.5" r="7.5" fill="currentColor"/>
-              </svg>
-            </span>
-            <p class="forecast-card__temp">12°C</p>
-          </li>
-        </ul>
-      </section>
+      <div class="cities-row" id="cities-row" aria-live="polite"></div>
     </main>
 
   </div>
