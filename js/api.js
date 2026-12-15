@@ -1,4 +1,5 @@
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
 async function request(url) {
   const response = await fetch(url);
@@ -21,4 +22,16 @@ export function getForecast(latitude, longitude) {
   });
 
   return request(`${FORECAST_URL}?${params}`);
+}
+
+export async function searchCity(query) {
+  const params = new URLSearchParams({
+    name: query,
+    count: "1",
+    language: "ru",
+    format: "json",
+  });
+
+  const data = await request(`${GEOCODING_URL}?${params}`);
+  return data.results ? data.results[0] : null;
 }

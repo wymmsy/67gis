@@ -1,9 +1,11 @@
-import { getForecast } from "./api.js";
+import { getForecast, searchCity } from "./api.js";
 
 const app = document.querySelector(".app");
 const citiesMenu = document.getElementById("cities-menu");
 const citiesMenuButton = document.getElementById("cities-menu-button");
+const addCityForm = document.getElementById("add-city-form");
 const cityInput = document.getElementById("city-input");
+const locationName = document.getElementById("location-name");
 const forecastList = document.getElementById("forecast-list");
 const currentWeatherLoading = document.getElementById("current-weather-loading");
 const currentWeatherContent = document.getElementById("current-weather-content");
@@ -119,6 +121,18 @@ async function loadWeather(coords) {
   renderForecast(data);
 }
 
+async function refreshWeather(coords) {
+  showLoading();
+
+  try {
+    await loadWeather(coords);
+  } catch (error) {
+    showError();
+  } finally {
+    hideLoading();
+  }
+}
+
 function requestGeolocation() {
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) {
@@ -152,13 +166,25 @@ async function init() {
     return;
   }
 
-  try {
-    await loadWeather(currentCoords);
-  } catch (error) {
-    showError();
-  } finally {
-    hideLoading();
-  }
+  await refreshWeather(currentCoords);
 }
+
+addCityForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const query = cityInput.value.trim();
+  if (!query) return;
+
+  const city = await searchCity(query);
+  if (!city) return;
+
+  currentCoords = { latitude: city.latitude, longitude: city.longitude };
+  locationName.textContent = city.name;
+  cityInput.value = "";
+  citiesMenu.hidden = true;
+  citiesMenuButton.setAttribute("aria-expanded", "false");
+
+  await refreshWeather(currentCoords);
+});
 
 init();
