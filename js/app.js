@@ -10,11 +10,13 @@ const citySuggestions = document.getElementById("city-suggestions");
 const cityError = document.getElementById("city-error");
 const locationName = document.getElementById("location-name");
 const citiesRow = document.getElementById("cities-row");
+const refreshButton = document.getElementById("refresh-button");
 
 const MAX_VISIBLE_CITIES = 3;
 
 let cities = [];
 let activeCityIndex = 0;
+let activeLoaders = [];
 
 const CONDITION_LABELS = {
   sun: "Ясно, солнечно",
@@ -150,6 +152,7 @@ function createCityCard(city, isActive) {
 
 function renderCitiesRow() {
   citiesRow.innerHTML = "";
+  activeLoaders = [];
 
   if (cities.length === 0) return;
 
@@ -161,8 +164,13 @@ function renderCitiesRow() {
   order.forEach((city) => {
     const { element, load } = createCityCard(city, city === active);
     citiesRow.appendChild(element);
+    activeLoaders.push(load);
     load();
   });
+}
+
+function refreshWeather() {
+  activeLoaders.forEach((load) => load());
 }
 
 function openCitiesMenu() {
@@ -302,6 +310,7 @@ function applyCity(city) {
 }
 
 citiesMenuButton.addEventListener("click", toggleCitiesMenu);
+refreshButton.addEventListener("click", refreshWeather);
 
 let suggestTimeout = null;
 
