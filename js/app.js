@@ -13,10 +13,28 @@ const citiesRow = document.getElementById("cities-row");
 const refreshButton = document.getElementById("refresh-button");
 
 const MAX_VISIBLE_CITIES = 3;
+const STORAGE_KEY = "weather-app:cities";
 
 let cities = [];
 let activeCityIndex = 0;
 let activeLoaders = [];
+
+function saveCities() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ cities, activeCityIndex }));
+}
+
+function loadSavedCities() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.cities) || parsed.cities.length === 0) return null;
+    return parsed;
+  } catch (error) {
+    return null;
+  }
+}
 
 const CONDITION_LABELS = {
   sun: "Ясно, солнечно",
@@ -197,12 +215,26 @@ function renderCitiesList() {
 
   cities.forEach((city, index) => {
     const item = document.createElement("li");
-    const tab = document.createElement("button");
-    tab.type = "button";
-    tab.className = "city-tab" + (index === activeCityIndex ? " city-tab--active" : "");
-    tab.textContent = city.name;
-    tab.addEventListener("click", () => selectCity(index));
-    item.appendChild(tab);
+    item.className = "city-tab" + (index === activeCityIndex ? " city-tab--active" : "");
+
+    const nameButton = document.createElement("button");
+    nameButton.type = "button";
+    nameButton.className = "city-tab__name";
+    nameButton.textContent = city.name;
+    nameButton.addEventListener("click", () => selectCity(index));
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "city-tab__remove";
+    removeButton.setAttribute("aria-label", `Удалить ${city.name}`);
+    removeButton.textContent = "×";
+    removeButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      removeCity(index);
+    });
+
+    item.appendChild(nameButton);
+    item.appendChild(removeButton);
     citiesList.appendChild(item);
   });
 }
@@ -213,6 +245,33 @@ function selectCity(index) {
   renderCitiesList();
   renderCitiesRow();
   closeCitiesMenu();
+  saveCities();
+}
+
+function removeCity(index) {
+  cities.splice(index, 1);
+
+  if (cities.length === 0) {
+    activeCityIndex = 0;
+    locationName.textContent = "Текущее местоположение";
+    renderCitiesList();
+    renderCitiesRow();
+    saveCities();
+    openCitiesMenu();
+    cityInput.focus();
+    return;
+  }
+
+  if (activeCityIndex >= cities.length) {
+    activeCityIndex = cities.length - 1;
+  } else if (index < activeCityIndex) {
+    activeCityIndex -= 1;
+  }
+
+  locationName.textContent = cities[activeCityIndex].name;
+  renderCitiesList();
+  renderCitiesRow();
+  saveCities();
 }
 
 function requestGeolocation() {
@@ -237,6 +296,17 @@ function requestGeolocation() {
 }
 
 async function init() {
+  const saved = loadSavedCities();
+
+  if (saved) {
+    cities = saved.cities;
+    activeCityIndex = Math.min(saved.activeCityIndex || 0, cities.length - 1);
+    locationName.textContent = cities[activeCityIndex].name;
+    renderCitiesList();
+    renderCitiesRow();
+    return;
+  }
+
   let coords;
 
   try {
@@ -252,6 +322,7 @@ async function init() {
   locationName.textContent = cities[0].name;
   renderCitiesList();
   renderCitiesRow();
+  saveCities();
 }
 
 function hideSuggestions() {
@@ -307,6 +378,7 @@ function applyCity(city) {
   renderCitiesList();
   renderCitiesRow();
   closeCitiesMenu();
+  saveCities();
 }
 
 citiesMenuButton.addEventListener("click", toggleCitiesMenu);
