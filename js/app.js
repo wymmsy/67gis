@@ -66,6 +66,17 @@ const CONDITION_ICONS = {
     '<rect x="30" y="70" width="40" height="14" rx="7" fill="currentColor"/>',
 };
 
+function textColorFor(condition) {
+  return condition === "sun" ? "#ffffff" : `var(--color-${condition}-accent)`;
+}
+
+function iconColorFor(condition) {
+  if (condition === "rain" || condition === "fog" || condition === "snow" || condition === "wind") {
+    return `var(--color-${condition}-icon)`;
+  }
+  return `var(--color-${condition}-accent)`;
+}
+
 function codeToCondition(code) {
   if (code === 0 || code === 1) return "sun";
   if (code === 2 || code === 3 || code === 45 || code === 48) return "fog";
@@ -87,7 +98,8 @@ function buildForecastList(list, data) {
     const card = document.createElement("li");
     card.className = "forecast-card";
     card.style.setProperty("--card-bg", `var(--color-${condition}-bg)`);
-    card.style.setProperty("--card-color", `var(--color-${condition}-accent)`);
+    card.style.setProperty("--card-color", textColorFor(condition));
+    card.style.setProperty("--card-icon-color", iconColorFor(condition));
     card.innerHTML = `
       <p class="forecast-card__day">${days[index]}</p>
       <span class="forecast-card__icon"><svg viewBox="0 0 100 100" aria-hidden="true">${CONDITION_ICONS[condition]}</svg></span>
@@ -109,7 +121,10 @@ function createCityCard(city, isActive) {
       </div>
       <div class="current-weather__content" hidden>
         <div class="current-weather__temp-row">
-          <p class="current-weather__temp"></p>
+          <div class="current-weather__temp-group">
+            <p class="current-weather__temp"></p>
+            <span class="current-weather__icon"></span>
+          </div>
           <div class="current-weather__minmax">
             <p class="current-weather__max"></p>
             <p class="current-weather__min"></p>
@@ -144,16 +159,19 @@ function createCityCard(city, isActive) {
       const min = Math.round(data.daily.temperature_2m_min[0]);
 
       card.querySelector(".current-weather__temp").innerHTML = `${temp}<span class="current-weather__unit">°C</span>`;
+      card.querySelector(".current-weather__icon").innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${CONDITION_ICONS[condition]}</svg>`;
       card.querySelector(".current-weather__max").textContent = `↑ ${max}°C`;
       card.querySelector(".current-weather__min").textContent = `↓ ${min}°C`;
       card.querySelector(".current-weather__condition").textContent = CONDITION_LABELS[condition];
 
       card.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
-      card.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
+      card.style.setProperty("--current-condition-color", textColorFor(condition));
+      card.style.setProperty("--current-condition-icon-color", iconColorFor(condition));
 
       if (isActive) {
         app.style.setProperty("--current-condition-bg", `var(--color-${condition}-bg)`);
-        app.style.setProperty("--current-condition-color", `var(--color-${condition}-accent)`);
+        app.style.setProperty("--current-condition-color", textColorFor(condition));
+        app.style.setProperty("--current-condition-icon-color", iconColorFor(condition));
       }
 
       buildForecastList(forecastListEl, data);
@@ -339,8 +357,12 @@ function renderSuggestions(results) {
   }
 
   results.forEach((city) => {
+    const parts = [city.name];
+    if (city.admin1 && city.admin1 !== city.name) parts.push(city.admin1);
+    if (city.country) parts.push(city.country);
+
     const item = document.createElement("li");
-    item.textContent = city.country ? `${city.name}, ${city.country}` : city.name;
+    item.textContent = parts.join(", ");
     item.addEventListener("click", () => applyCity(city));
     citySuggestions.appendChild(item);
   });
